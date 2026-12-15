@@ -7,7 +7,10 @@
 #include <string>
 #include <vector>
 
-const int _MAX = 1'000'000'000;
+const int _MIN    = 1,
+          N_MAX   = 1'000'000,
+          K_MAX   = 100,
+          A_G_MAX = 1'000'000'000;
 
 std::vector<std::pair<int, int>> exact(int n, int k, int s);
 std::vector<std::pair<int, int>> random_(int n);
@@ -21,6 +24,8 @@ int main(int argc, char* argv[]) {
     std::string mode = argv[1];
     int n = std::stoi(argv[2]),
         k = std::stoi(argv[3]);
+    ensure(_MIN <= n and n <= N_MAX);
+    ensure(_MIN <= k and k <= K_MAX);
 
     std::vector<std::pair<int, int>> tasks;
     if (mode == "exact") {
@@ -34,7 +39,7 @@ int main(int argc, char* argv[]) {
         tasks = boundary(n, k);
     else if (mode == "percent") {
         std::string side = argv[4];
-        ensure(side == "pass" or side == "fail");
+        ensure(side == "fail" or side == "pass");
 
         int s = (k * n + 99) / 100 - (side == "fail");
         ensure(0 <= s && s <= n);
@@ -43,7 +48,7 @@ int main(int argc, char* argv[]) {
     } else if (mode == "overflow") {
         ensure(k >= 3);
 
-        tasks.assign(n, { _MAX, _MAX });
+        tasks.assign(n, { A_G_MAX, A_G_MAX });
     } else // votafa...
         ensure(false);
 
@@ -54,7 +59,7 @@ int main(int argc, char* argv[]) {
 std::vector<std::pair<int, int>> exact(int n, int k, int s) {
     std::vector<std::pair<int, int>> tasks(n);
     for (int i = 0; i < n; ++i)
-        tasks[i] = {1, i < s ? k : k + 1};
+        tasks[i] = { 1, i < s ? k : k + 1 };
     shuffle_(tasks, n);
     return tasks;
 }
@@ -62,18 +67,18 @@ std::vector<std::pair<int, int>> exact(int n, int k, int s) {
 std::vector<std::pair<int, int>> random_(int n) {
     std::vector<std::pair<int, int>> tasks(n);
     for (auto& [a, g] : tasks) {
-        a = rnd.next(1, _MAX);
-        g = rnd.next(1, _MAX);
+        a = rnd.next(_MIN, A_G_MAX);
+        g = rnd.next(_MIN, A_G_MAX);
     }
     return tasks;
 }
 
 std::vector<std::pair<int, int>> boundary(int n, int k) {
     std::vector<std::pair<int, int>> tasks(n);
-    int max_a = (_MAX - 1) / k,
+    int max_a = (A_G_MAX - 1) / k,
         bit = 0;
     for (auto& [a, g] : tasks) {
-        a = rnd.next(1, max_a);
+        a = rnd.next(_MIN, max_a);
         g = k * a + bit;
         bit = 1 - bit;
     }
