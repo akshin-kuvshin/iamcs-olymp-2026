@@ -1,4 +1,4 @@
-// absolute GPT-inema
+// author: Danila "akshin_" Axyonov
 
 #include "testlib.h"
 

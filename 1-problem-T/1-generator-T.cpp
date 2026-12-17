@@ -7,10 +7,11 @@
 #include <string>
 #include <vector>
 
-const int _MIN    = 1,
-          N_MAX   = 1'000'000,
-          K_MAX   = 100,
-          A_G_MAX = 1'000'000'000;
+const int ZERO_MIN = 0,
+          _MIN     = 1,
+          N_MAX    = 1'000'000,
+          K_MAX    = 100,
+          A_G_MAX  = 1'000'000'000;
 
 std::vector<std::pair<int, int>> exact(int n, int k, int s);
 std::vector<std::pair<int, int>> random_(int n);
@@ -21,6 +22,7 @@ void print(int n, int k, const std::vector<std::pair<int, int>>& tasks);
 int main(int argc, char* argv[]) {
     registerGen(argc, argv, 1);
 
+    ensure(4 <= argc and argc <= 5);
     std::string mode = argv[1];
     int n = std::stoi(argv[2]),
         k = std::stoi(argv[3]);
@@ -29,6 +31,7 @@ int main(int argc, char* argv[]) {
 
     std::vector<std::pair<int, int>> tasks;
     if (mode == "exact") {
+        ensure(argc == 5);
         int s = std::stoi(argv[4]);
         ensure(0 <= s and s <= n);
 
@@ -38,6 +41,7 @@ int main(int argc, char* argv[]) {
     else if (mode == "boundary")
         tasks = boundary(n, k);
     else if (mode == "percent") {
+        ensure(argc == 5);
         std::string side = argv[4];
         ensure(side == "fail" or side == "pass");
 
@@ -89,23 +93,23 @@ std::vector<std::pair<int, int>> boundary(int n, int k) {
 // Fisher-Yates (Knuth) shuffle algorithm
 void shuffle_(std::vector<std::pair<int, int>>& tasks, int n) {
     for (int i = n - 1; i > 0; --i)
-        std::swap(tasks[i], tasks[rnd.next(0, i)]);
+        std::swap(tasks[i], tasks[rnd.next(ZERO_MIN, i)]);
 }
 
 void print(int n, int k, const std::vector<std::pair<int, int>>& tasks) {
-    std::cout << n << ' ' << k << std::endl;
+    std::cout << n << ' ' << k << '\n';
 
     for (int i = 0; i < n; ++i) {
         if (i > 0)
             std::cout << ' ';
         std::cout << tasks[i].first;
     }
-    std::cout << std::endl;
+    std::cout << '\n';
 
     for (int i = 0; i < n; ++i) {
         if (i > 0)
             std::cout << ' ';
         std::cout << tasks[i].second;
     }
-    std::cout << std::endl;
+    std::cout << '\n';
 }

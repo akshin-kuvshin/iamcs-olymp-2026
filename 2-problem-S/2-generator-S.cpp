@@ -6,9 +6,11 @@
 #include <utility>
 #include <string>
 #include <vector>
+#include <numeric>
 #include <algorithm>
 
-const int _MIN             = 1,
+const int ZERO_MIN         = 0,
+          _MIN             = 1,
           BLOCK_SIZE_MIN   = 2,
           N_MAX            = 100'000,
           H_Q_MAX          = 1'000'000'000,
@@ -22,6 +24,7 @@ void print(int n, const std::vector<int>& h, const std::vector<int>& q);
 int main(int argc, char* argv[]) {
     registerGen(argc, argv, 1);
 
+    ensure(argc == 3);
     std::string mode = argv[1];
     int n = std::stoi(argv[2]);
     ensure(_MIN <= n and n <= N_MAX);
@@ -44,19 +47,13 @@ int main(int argc, char* argv[]) {
         for (auto& q_i : q)
             q_i = rnd.next(_MIN, PISYAT_DVA_NAHUY);
     } else if (mode == "increasing" or mode == "permutation") {
-        std::generate(h.begin(), h.end(), []() {
-            static int i = 1;
-            return i++;
-        });
+        std::iota(h.begin(), h.end(), 1);
         for (auto& q_i : q)
             q_i = rnd.next(_MIN, H_Q_MAX);
         if (mode == "permutation")
             shuffle_(h, n);
     } else if (mode == "decreasing") {
-        std::generate(h.begin(), h.end(), [n]() {
-            static int i = n;
-            return i++;
-        });
+        std::iota(h.rbegin(), h.rend(), 1);
         for (auto& q_i : q)
             q_i = rnd.next(_MIN, H_Q_MAX);
     } else if (mode == "blocks") {
@@ -89,23 +86,23 @@ int main(int argc, char* argv[]) {
 // Fisher-Yates (Knuth) shuffle algorithm
 void shuffle_(std::vector<int>& h, int n) {
     for (int i = n - 1; i > 0; --i)
-        std::swap(h[i], h[rnd.next(0, i)]);
+        std::swap(h[i], h[rnd.next(ZERO_MIN, i)]);
 }
 
 void print(int n, const std::vector<int>& h, const std::vector<int>& q) {
-    std::cout << n << std::endl;
+    std::cout << n << '\n';
 
     for (int i = 0; i < n; ++i) {
         if (i > 0)
             std::cout << ' ';
         std::cout << h[i];
     }
-    std::cout << std::endl;
+    std::cout << '\n';
 
     for (int i = 0; i < n; ++i) {
         if (i > 0)
             std::cout << ' ';
         std::cout << q[i];
     }
-    std::cout << std::endl;
+    std::cout << '\n';
 }
